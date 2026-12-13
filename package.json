@@ -1,0 +1,15 @@
+{
+  "name": "registro-hash-docker",
+  "version": "1.0.0",
+  "description": "Smart contract de registro de hashes documentales, empaquetado en un contenedor Docker reproducible.",
+  "scripts": {
+    "compile": "hardhat compile",
+    "test": "hardhat test",
+    "deploy": "hardhat run scripts/deploy.js"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^5.0.0",
+    "hardhat": "^2.22.0"
+  }
+}
