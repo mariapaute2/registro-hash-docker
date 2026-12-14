@@ -44,16 +44,16 @@ El contenedor ejecuta `npx hardhat test` al iniciar y muestra el resultado de la
 ## Reproducir el build y publicarlo en Docker Hub
 
 ```bash
-docker build -t <usuario_dockerhub>/registro-hash-docker:latest .
+docker build -t alepaute14/registro-hash-docker:latest .
 docker login
-docker push <usuario_dockerhub>/registro-hash-docker:latest
+docker push alepaute14/registro-hash-docker:latest
 ```
 
 Una vez publicada, la imagen puede extraerse desde cualquier equipo con:
 
 ```bash
-docker pull <usuario_dockerhub>/registro-hash-docker:latest
-docker run --rm <usuario_dockerhub>/registro-hash-docker:latest
+docker pull alepaute14/registro-hash-docker:latest
+docker run --rm alepaute14/registro-hash-docker:latest
 ```
 
 ## Despliegue local del contrato
