@@ -1,17 +1,19 @@
 # Registro de hashes documentales en un contenedor Docker
 
-Entorno reproducible para un smart contract escrito en Solidity, empaquetado con Docker. El contrato, `RegistroHash`, ancla en una red blockchain el hash de un documento (por ejemplo, un pliego o una factura de un proceso de compra pública), sin almacenar el documento en sí. Cualquiera puede luego recalcular el hash del documento y compararlo contra el registrado, para verificar que no fue alterado.
+Este proyecto es un smart contract en Solidity, llamado `RegistroHash`, que guarda en la blockchain el hash de un documento, por ejemplo un pliego o una factura de una compra pública. No guarda el documento, solo su huella digital, así cualquiera puede sacar el hash del documento otra vez y compararlo con el registrado para ver si cambió.
+
+Todo el entorno corre dentro de Docker, para que se pueda construir y probar igual en cualquier computador.
 
 ## Estructura del repositorio
 
 ```
 .
 ├── contracts/
-│   └── RegistroHash.sol      # Contrato: registrar, obtener y verificar un hash
+│   └── RegistroHash.sol      # el contrato: registrar, obtener y verificar un hash
 ├── scripts/
-│   └── deploy.js             # Script de despliegue en la red local de Hardhat
+│   └── deploy.js             # despliega el contrato en la red local de Hardhat
 ├── test/
-│   └── RegistroHash.test.js  # Pruebas unitarias (registro, verificación, ids)
+│   └── RegistroHash.test.js  # pruebas unitarias
 ├── hardhat.config.js
 ├── package.json
 ├── Dockerfile
@@ -21,27 +23,27 @@ Entorno reproducible para un smart contract escrito en Solidity, empaquetado con
 
 ## Requisitos
 
-Solo se necesita tener Docker instalado y en ejecución. No se requiere instalar Node.js, Hardhat ni ninguna dependencia de forma local, porque todo se resuelve dentro del contenedor.
+Solo se necesita Docker instalado y corriendo. No hace falta instalar Node ni Hardhat en el computador, todo se instala dentro del contenedor.
 
 ## Construir la imagen
 
-Desde la raíz del repositorio:
+Desde la carpeta del proyecto:
 
 ```bash
 docker build -t registro-hash-docker:latest .
 ```
 
-Durante la construcción se instalan las dependencias (`npm install`) y se compila el contrato (`npx hardhat compile`). Si la compilación falla, la imagen no se construye, de modo que una imagen construida ya es evidencia de que el contrato compila correctamente.
+El build instala las dependencias y compila el contrato (`npx hardhat compile`). Si el contrato tuviera un error, la imagen ni siquiera se termina de construir, así que si el build termina bien ya es señal de que el contrato compila.
 
-## Ejecutar las pruebas
+## Correr las pruebas
 
 ```bash
 docker run --rm registro-hash-docker:latest
 ```
 
-El contenedor ejecuta `npx hardhat test` al iniciar y muestra el resultado de las tres pruebas unitarias: registro de un hash, verificación de un hash correcto e incorrecto, y asignación de ids consecutivos.
+Al levantar el contenedor corren las 3 pruebas (registrar un hash, verificar un hash correcto y uno alterado, y que los ids salgan consecutivos).
 
-## Reproducir el build y publicarlo en Docker Hub
+## Publicarlo en Docker Hub
 
 ```bash
 docker build -t alepaute14/registro-hash-docker:latest .
@@ -49,21 +51,21 @@ docker login
 docker push alepaute14/registro-hash-docker:latest
 ```
 
-Una vez publicada, la imagen puede extraerse desde cualquier equipo con:
+Y para bajarla y correrla desde otro computador:
 
 ```bash
 docker pull alepaute14/registro-hash-docker:latest
 docker run --rm alepaute14/registro-hash-docker:latest
 ```
 
-## Despliegue local del contrato
-
-Para desplegar el contrato en la red local de Hardhat, dentro del contenedor:
+## Desplegar el contrato localmente
 
 ```bash
 docker run --rm --entrypoint npx registro-hash-docker:latest hardhat run scripts/deploy.js
 ```
 
-## Notas de seguridad
+Esto despliega el contrato en la red local que trae Hardhat.
 
-El repositorio no incluye credenciales, llaves privadas ni archivos `.env`. El despliegue mostrado usa la red local y las cuentas de prueba que Hardhat genera automáticamente para cada ejecución, no una red real ni fondos reales.
+## Seguridad
+
+No hay credenciales, llaves privadas ni archivos `.env` en el repositorio. El despliegue de ejemplo usa la red local de Hardhat con cuentas de prueba que ella misma genera, no una red real.

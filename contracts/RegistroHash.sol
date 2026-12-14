@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.20;
 
-/// @notice Registro inmutable de hashes de documentos, pensado como anclaje
-/// de evidencia para procesos de compra publica (pliegos, actas, facturas).
-/// El contrato no guarda el documento en si, solo su huella criptografica.
+/// @notice Guarda el hash de documentos de compra publica (pliegos, actas, facturas).
+/// No guarda el documento en si, solo su huella criptografica.
 contract RegistroHash {
     struct Registro {
         bytes32 hash;
