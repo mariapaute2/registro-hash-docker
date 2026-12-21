@@ -25,7 +25,11 @@ Todo el entorno corre dentro de Docker, para que se pueda construir y probar igu
     ├── 03-secret.yaml        # secret de demostracion (DEMO_API_KEY)
     ├── 04-statefulset.yaml   # 3 replicas del nodo, cada una con su propio PVC
     └── 05-service.yaml       # service headless y service normal (ClusterIP)
+└── informe/
+    └── Practica1_Reporte.pdf  # informe de la practica de Kubernetes, con diagrama y evidencias
 ```
+
+El informe completo de la práctica de Kubernetes, con el diagrama de arquitectura, las evidencias de despliegue y la explicación de escalabilidad, persistencia y separación de configuración en producción, está en [`informe/Practica1_Reporte.pdf`](informe/Practica1_Reporte.pdf).
 
 ## Requisitos
 
