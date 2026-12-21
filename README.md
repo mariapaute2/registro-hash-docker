@@ -102,10 +102,9 @@ Escalar las réplicas (cada una se crea con su propio volumen):
 kubectl scale statefulset/blockchain-node --replicas=5 -n blockchain-lab
 ```
 
-Cambiar la configuración y reiniciar los pods en orden para que tomen el nuevo valor:
+Cambiar la configuración (el valor de `NETWORK_NAME` en `k8s/02-configmap.yaml`) y reiniciar los pods en orden para que tomen el nuevo valor:
 
 ```bash
-# editar NETWORK_NAME en k8s/02-configmap.yaml
 kubectl apply -f k8s/02-configmap.yaml
 kubectl rollout restart statefulset/blockchain-node -n blockchain-lab
 kubectl rollout status statefulset/blockchain-node -n blockchain-lab
