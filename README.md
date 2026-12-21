@@ -18,7 +18,13 @@ Todo el entorno corre dentro de Docker, para que se pueda construir y probar igu
 ├── package.json
 ├── Dockerfile
 ├── .dockerignore
-└── .gitignore
+├── .gitignore
+└── k8s/
+    ├── 01-namespace.yaml     # namespace blockchain-lab
+    ├── 02-configmap.yaml     # configuracion no sensible (NETWORK_NAME, CHAIN_ID, RPC_PORT)
+    ├── 03-secret.yaml        # secret de demostracion (DEMO_API_KEY)
+    ├── 04-statefulset.yaml   # 3 replicas del nodo, cada una con su propio PVC
+    └── 05-service.yaml       # service headless y service normal (ClusterIP)
 ```
 
 ## Requisitos
@@ -69,3 +75,56 @@ Esto despliega el contrato en la red local que trae Hardhat.
 ## Seguridad
 
 No hay credenciales, llaves privadas ni archivos `.env` en el repositorio. El despliegue de ejemplo usa la red local de Hardhat con cuentas de prueba que ella misma genera, no una red real.
+
+## Orquestación con Kubernetes
+
+Los manifiestos de la carpeta `k8s/` levantan el mismo nodo (la imagen `alepaute14/registro-hash-docker`, corriendo `npx hardhat node`) en 3 réplicas dentro de un clúster local, por ejemplo el de OrbStack, kind o minikube.
+
+Requisitos: un clúster de Kubernetes local corriendo y `kubectl` apuntando a él (`kubectl config get-contexts`).
+
+Aplicar los manifiestos en orden:
+
+```bash
+kubectl apply -f k8s/01-namespace.yaml
+kubectl apply -f k8s/02-configmap.yaml
+kubectl apply -f k8s/03-secret.yaml
+kubectl apply -f k8s/04-statefulset.yaml
+kubectl apply -f k8s/05-service.yaml
+```
+
+Verificar que los 3 pods queden listos:
+
+```bash
+kubectl get pods -n blockchain-lab
+kubectl get statefulset,pvc,svc -n blockchain-lab
+```
+
+Probar el RPC a través del Service, sin exponer cada pod por separado:
+
+```bash
+kubectl port-forward -n blockchain-lab svc/blockchain-node 18546:8545
+curl -X POST -H "Content-Type: application/json" \
+  --data '{"jsonrpc":"2.0","method":"eth_chainId","params":[],"id":1}' \
+  http://localhost:18546
+```
+
+Escalar las réplicas (cada una se crea con su propio volumen):
+
+```bash
+kubectl scale statefulset/blockchain-node --replicas=5 -n blockchain-lab
+```
+
+Cambiar la configuración y reiniciar los pods en orden para que tomen el nuevo valor:
+
+```bash
+# editar NETWORK_NAME en k8s/02-configmap.yaml
+kubectl apply -f k8s/02-configmap.yaml
+kubectl rollout restart statefulset/blockchain-node -n blockchain-lab
+kubectl rollout status statefulset/blockchain-node -n blockchain-lab
+```
+
+Para desmontar todo:
+
+```bash
+kubectl delete namespace blockchain-lab
+```

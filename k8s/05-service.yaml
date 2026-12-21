@@ -1,0 +1,26 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: blockchain-node-headless
+  namespace: blockchain-lab
+spec:
+  clusterIP: None
+  selector:
+    app: blockchain-node
+  ports:
+    - port: 8545
+      name: rpc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: blockchain-node
+  namespace: blockchain-lab
+spec:
+  type: ClusterIP
+  selector:
+    app: blockchain-node
+  ports:
+    - port: 8545
+      targetPort: 8545
+      name: rpc

@@ -1,0 +1,60 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: blockchain-node
+  namespace: blockchain-lab
+spec:
+  serviceName: blockchain-node-headless
+  replicas: 3
+  selector:
+    matchLabels:
+      app: blockchain-node
+  template:
+    metadata:
+      labels:
+        app: blockchain-node
+    spec:
+      containers:
+        - name: hardhat-node
+          image: alepaute14/registro-hash-docker:latest
+          command: ["sh", "-c"]
+          args:
+            - >
+              echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) inicio en $(hostname)" >> /data/node-info.log &&
+              npx hardhat node --hostname 0.0.0.0 --port 8545
+          ports:
+            - containerPort: 8545
+              name: rpc
+          envFrom:
+            - configMapRef:
+                name: blockchain-node-config
+            - secretRef:
+                name: blockchain-node-secret
+          volumeMounts:
+            - name: data
+              mountPath: /data
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "256Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+          readinessProbe:
+            tcpSocket:
+              port: 8545
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          livenessProbe:
+            tcpSocket:
+              port: 8545
+            initialDelaySeconds: 10
+            periodSeconds: 10
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 256Mi

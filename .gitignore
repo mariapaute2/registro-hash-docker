@@ -3,3 +3,4 @@ artifacts
 cache
 .env
 evidencia/
+evidencia_k8s/
